@@ -1,0 +1,150 @@
+Create a full-stack E-Learning Management System (LMS) web application with a modern UI and production-ready architecture.
+
+🎯 Tech Stack
+
+- Frontend: React + TypeScript + Tailwind CSS
+- Backend: Node.js + Express
+- Database: PostgreSQL (with ORM like Prisma or Drizzle)
+- Authentication: JWT / Session-based login
+- File Upload: Cloudinary or local storage
+- Deployment-ready
+
+---
+
+👥 User Roles
+
+1. Admin
+2. Instructor (Teacher)
+3. Student
+
+---
+
+🔐 Authentication System
+
+- Signup / Login / Logout
+- Role-based access (Admin / Instructor / Student)
+- Secure password hashing
+- Session or JWT auth
+
+---
+
+📚 Features
+
+👨‍🎓 Student Features
+
+- Browse courses
+- Search & filter courses
+- View course details
+- Enroll in course
+- Watch video lessons
+- Track progress (completed lessons)
+- Download resources (PDF, notes)
+- Take quizzes
+- View results
+
+---
+
+👨‍🏫 Instructor Features
+
+- Create / edit / delete courses
+- Upload videos (YouTube or file)
+- Add lessons/modules
+- Add quizzes (MCQ)
+- View enrolled students
+- Track student progress
+
+---
+
+🛠️ Admin Features
+
+- Dashboard with stats (users, courses, revenue)
+- Manage users (block/delete)
+- Approve/reject courses
+- Manage categories
+- View analytics
+
+---
+
+📦 Core Modules
+
+Courses
+
+- id, title, description, price, category, thumbnail
+- instructorId
+- lessons (nested)
+
+Lessons
+
+- title, videoUrl, duration, resources
+
+Users
+
+- name, email, password, role
+
+Enrollments
+
+- userId, courseId, progress
+
+Quizzes
+
+- questions, options, correctAnswer
+
+---
+
+🎨 UI Pages
+
+- Home Page (featured courses)
+- Courses Page (list + filters)
+- Course Detail Page
+- Video Player Page
+- Dashboard (role-based)
+- Admin Panel
+- Login / Signup Page
+
+---
+
+💡 Extra Features (PRO LEVEL)
+
+- Dark mode
+- Responsive design
+- Toast notifications
+- Loading skeletons
+- Pagination
+- Wishlist / Favorites
+- Ratings & Reviews
+- Certificate generation (PDF)
+
+---
+
+🔗 API Endpoints
+
+- POST /api/auth/login
+- POST /api/auth/signup
+- GET /api/courses
+- GET /api/courses/:id
+- POST /api/enroll
+- GET /api/user/courses
+- POST /api/admin/create-course
+- POST /api/instructor/add-lesson
+
+---
+
+📁 Folder Structure
+
+- /client (React frontend)
+- /server (Node backend)
+- /database (schema & migrations)
+
+---
+
+⚡ Requirements
+
+- Fully working app
+- Clean code & reusable components
+- Proper error handling
+- Use environment variables
+- Ready for deployment
+
+---
+
+Generate complete working code for this LMS system with frontend + backend + database schema + API integration.
