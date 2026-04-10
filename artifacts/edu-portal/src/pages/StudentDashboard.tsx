@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Award, BookOpen, Clock, CheckCircle, TrendingUp, Play, GraduationCap } from "lucide-react";
+import { Award, BookOpen, Clock, CheckCircle, TrendingUp, Play, GraduationCap, Download } from "lucide-react";
 
 export default function StudentDashboard() {
   const { user } = useAuth();
@@ -121,15 +121,28 @@ export default function StudentDashboard() {
                       {enrollment.completedLessons?.length || 0} of {enrollment.course?.lessonCount || 0} lessons completed
                     </p>
                   </div>
-                  <Button
-                    size="sm"
-                    variant={enrollment.progress === 100 ? "outline" : "default"}
-                    className="gap-1 flex-shrink-0"
-                    onClick={() => navigate(`/learn/${enrollment.courseId}`)}
-                  >
-                    <Play className="w-3 h-3" />
-                    {enrollment.progress === 100 ? "Review" : enrollment.progress > 0 ? "Continue" : "Start"}
-                  </Button>
+                  <div className="flex flex-col gap-2 flex-shrink-0">
+                    <Button
+                      size="sm"
+                      variant={enrollment.progress === 100 ? "outline" : "default"}
+                      className="gap-1"
+                      onClick={() => navigate(`/learn/${enrollment.courseId}`)}
+                    >
+                      <Play className="w-3 h-3" />
+                      {enrollment.progress === 100 ? "Review" : enrollment.progress > 0 ? "Continue" : "Start"}
+                    </Button>
+                    {enrollment.certificateIssued && (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        className="gap-1 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 hover:bg-amber-100"
+                        onClick={() => navigate(`/certificate/${enrollment.id}`)}
+                      >
+                        <Download className="w-3 h-3" />
+                        Certificate
+                      </Button>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

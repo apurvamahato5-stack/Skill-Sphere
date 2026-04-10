@@ -1,20 +1,22 @@
+import { useState } from "react";
 import { useParams, useLocation } from "wouter";
 import {
   useGetCourse, useListReviews, useEnrollCourse, useAddToWishlist,
-  useRemoveFromWishlist, useGetWishlist,
+  useRemoveFromWishlist, useGetWishlist, useCreateReview, getListReviewsQueryKey,
 } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   Star, Clock, Users, BookOpen, Award, Play, Download, Heart, CheckCircle,
-  Globe, BarChart2, Lock,
+  Globe, BarChart2, Lock, Send,
 } from "lucide-react";
 
 function StarDisplay({ rating }: { rating: number }) {
@@ -33,6 +35,10 @@ export default function CourseDetailPage() {
   const [, navigate] = useLocation();
   const { isAuthenticated, user } = useAuth();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [reviewRating, setReviewRating] = useState(0);
+  const [reviewHover, setReviewHover] = useState(0);
+  const [reviewText, setReviewText] = useState("");
 
   const { data: course, isLoading } = useGetCourse(id, { query: { enabled: !!id } });
   const { data: reviews } = useListReviews(id, { query: { enabled: !!id } });
@@ -52,6 +58,28 @@ export default function CourseDetailPage() {
 
   const addWishlist = useAddToWishlist({ mutation: { onSuccess: () => toast({ title: "Added to wishlist" }) } });
   const removeWishlist = useRemoveFromWishlist({ mutation: { onSuccess: () => toast({ title: "Removed from wishlist" }) } });
+
+  const userAlreadyReviewed = reviews?.some((r: any) => r.userId === user?.id);
+
+  const reviewMutation = useCreateReview({
+    mutation: {
+      onSuccess: () => {
+        toast({ title: "Review submitted!", description: "Thanks for your feedback." });
+        setReviewRating(0);
+        setReviewText("");
+        queryClient.invalidateQueries({ queryKey: getListReviewsQueryKey(id) });
+      },
+      onError: (err: any) => {
+        toast({ title: "Failed to submit review", description: err?.response?.data?.message, variant: "destructive" });
+      },
+    },
+  });
+
+  const handleSubmitReview = () => {
+    if (!reviewRating) { toast({ title: "Please select a rating", variant: "destructive" }); return; }
+    if (!reviewText.trim()) { toast({ title: "Please write a comment", variant: "destructive" }); return; }
+    reviewMutation.mutate({ courseId: id, data: { rating: reviewRating, comment: reviewText.trim() } });
+  };
 
   const handleEnroll = () => {
     if (!isAuthenticated) { navigate("/login"); return; }
@@ -251,7 +279,74 @@ export default function CourseDetailPage() {
                 </div>
               </TabsContent>
 
-              <TabsContent value="reviews">
+              <TabsContent value="reviews" className="space-y-6">
+                {/* Write review form — enrolled students only */}
+                {isAuthenticated && isEnrolled && !userAlreadyReviewed && (
+                  <div className="border border-border rounded-xl p-5 bg-card">
+                    <h4 className="font-semibold mb-4 flex items-center gap-2">
+                      <Star className="w-4 h-4 text-amber-400" />
+                      Rate this Course
+                    </h4>
+                    {/* Star picker */}
+                    <div className="flex gap-1 mb-4">
+                      {[1, 2, 3, 4, 5].map((s) => (
+                        <button
+                          key={s}
+                          type="button"
+                          onMouseEnter={() => setReviewHover(s)}
+                          onMouseLeave={() => setReviewHover(0)}
+                          onClick={() => setReviewRating(s)}
+                          className="focus:outline-none"
+                        >
+                          <Star className={`w-8 h-8 transition-colors ${
+                            s <= (reviewHover || reviewRating)
+                              ? "fill-amber-400 text-amber-400"
+                              : "text-muted-foreground/30 hover:text-amber-300"
+                          }`} />
+                        </button>
+                      ))}
+                      {reviewRating > 0 && (
+                        <span className="ml-2 text-sm text-muted-foreground self-center">
+                          {["", "Poor", "Fair", "Good", "Very Good", "Excellent"][reviewRating]}
+                        </span>
+                      )}
+                    </div>
+                    <Textarea
+                      placeholder="Share your experience with this course — what did you learn, what could be better?"
+                      value={reviewText}
+                      onChange={(e) => setReviewText(e.target.value)}
+                      rows={3}
+                      className="mb-3 resize-none"
+                    />
+                    <Button
+                      size="sm"
+                      onClick={handleSubmitReview}
+                      disabled={reviewMutation.isPending || !reviewRating || !reviewText.trim()}
+                      className="gap-2"
+                    >
+                      {reviewMutation.isPending ? (
+                        <div className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
+                      ) : <Send className="w-3.5 h-3.5" />}
+                      Submit Review
+                    </Button>
+                  </div>
+                )}
+
+                {userAlreadyReviewed && (
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground bg-muted/50 rounded-xl p-4 border border-border">
+                    <CheckCircle className="w-4 h-4 text-green-500" />
+                    You've already reviewed this course. Thank you!
+                  </div>
+                )}
+
+                {!isAuthenticated && (
+                  <div className="flex items-center justify-between border border-border rounded-xl p-4 bg-card text-sm">
+                    <span className="text-muted-foreground">Enrolled students can leave a review</span>
+                    <Button size="sm" variant="outline" onClick={() => navigate("/login")}>Sign in</Button>
+                  </div>
+                )}
+
+                {/* Review list */}
                 {!reviews?.length ? (
                   <div className="text-center py-10 text-muted-foreground">
                     <Star className="w-10 h-10 mx-auto mb-2 opacity-30" />

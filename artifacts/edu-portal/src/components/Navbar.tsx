@@ -59,6 +59,12 @@ export function Navbar() {
             <Link href="/courses" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
               Courses
             </Link>
+            <Link href="/about" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+              About
+            </Link>
+            <Link href="/contact" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+              Contact
+            </Link>
             {isAuthenticated && (
               <Link href="/wishlist" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
                 <Heart className="w-4 h-4" />
@@ -142,6 +148,12 @@ export function Navbar() {
           <div className="md:hidden border-t border-border pb-4 pt-3 space-y-2">
             <Link href="/courses" onClick={() => setMobileOpen(false)} className="block px-3 py-2 text-sm font-medium rounded-md hover:bg-muted transition-colors">
               Browse Courses
+            </Link>
+            <Link href="/about" onClick={() => setMobileOpen(false)} className="block px-3 py-2 text-sm font-medium rounded-md hover:bg-muted transition-colors">
+              About
+            </Link>
+            <Link href="/contact" onClick={() => setMobileOpen(false)} className="block px-3 py-2 text-sm font-medium rounded-md hover:bg-muted transition-colors">
+              Contact
             </Link>
             {isAuthenticated && (
               <>

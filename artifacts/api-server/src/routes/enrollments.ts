@@ -189,4 +189,61 @@ router.get("/users/me/enrollments", authenticate, async (req, res) => {
   }
 });
 
+router.get("/enrollments/:enrollmentId/certificate", authenticate, async (req, res) => {
+  try {
+    const enrollmentId = Number(req.params.enrollmentId);
+    const user = (req as any).user;
+
+    const results = await db
+      .select({
+        enrollment: enrollmentsTable,
+        course: coursesTable,
+        instructor: { name: usersTable.name },
+        student: { name: usersTable.name, email: usersTable.email },
+      })
+      .from(enrollmentsTable)
+      .leftJoin(coursesTable, eq(coursesTable.id, enrollmentsTable.courseId))
+      .leftJoin(usersTable, eq(usersTable.id, enrollmentsTable.userId))
+      .where(eq(enrollmentsTable.id, enrollmentId))
+      .limit(1);
+
+    if (!results.length) {
+      res.status(404).json({ message: "Enrollment not found" });
+      return;
+    }
+
+    const { enrollment, course } = results[0];
+
+    if (enrollment.userId !== user.id && user.role !== "admin") {
+      res.status(403).json({ message: "Access denied" });
+      return;
+    }
+
+    if (!enrollment.certificateIssued || !enrollment.completedAt) {
+      res.status(400).json({ message: "Certificate not yet available. Complete the course first." });
+      return;
+    }
+
+    const instructorResults = await db
+      .select({ name: usersTable.name })
+      .from(usersTable)
+      .where(eq(usersTable.id, course!.instructorId))
+      .limit(1);
+
+    res.json({
+      id: enrollment.id,
+      studentName: results[0].student?.name || user.name,
+      studentEmail: results[0].student?.email || user.email,
+      courseTitle: course?.title || "",
+      courseLevel: course?.level || "",
+      instructorName: instructorResults[0]?.name || "Edu-Portal Instructor",
+      completedAt: enrollment.completedAt,
+      certificateNumber: `EP-${String(enrollment.id).padStart(6, "0")}-${new Date(enrollment.completedAt!).getFullYear()}`,
+    });
+  } catch (err) {
+    req.log.error(err);
+    res.status(500).json({ message: "Internal server error" });
+  }
+});
+
 export default router;

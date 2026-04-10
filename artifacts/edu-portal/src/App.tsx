@@ -27,6 +27,9 @@ const PaymentPage = lazy(() => import("@/pages/PaymentPage"));
 const PaymentSuccessPage = lazy(() => import("@/pages/PaymentSuccessPage"));
 const LearningPage = lazy(() => import("@/pages/LearningPage"));
 const WishlistPage = lazy(() => import("@/pages/WishlistPage"));
+const AboutPage = lazy(() => import("@/pages/AboutPage"));
+const ContactPage = lazy(() => import("@/pages/ContactPage"));
+const CertificatePage = lazy(() => import("@/pages/CertificatePage"));
 const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
 
 function LoadingFallback() {
@@ -94,6 +97,9 @@ function Router() {
       <Route path="/payment/:courseId" component={() => <WithNavRoute component={PaymentPage} />} />
       <Route path="/learn/:courseId" component={() => <NoNavRoute component={LearningPage} />} />
       <Route path="/wishlist" component={() => <WithNavRoute component={WishlistPage} />} />
+      <Route path="/about" component={() => <WithNavRoute component={AboutPage} />} />
+      <Route path="/contact" component={() => <WithNavRoute component={ContactPage} />} />
+      <Route path="/certificate/:enrollmentId" component={() => <NoNavRoute component={CertificatePage} />} />
       <Route component={() => <WithNavRoute component={NotFoundPage} />} />
     </Switch>
   );
