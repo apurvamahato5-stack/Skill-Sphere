@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useGetMe } from "@workspace/api-client-react";
+import { useGetMe, getGetMeQueryKey } from "@workspace/api-client-react";
 
 interface AuthUser {
   id: number;
@@ -25,35 +25,43 @@ const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [hasToken, setHasToken] = useState(() => !!localStorage.getItem("token"));
+  const [isLoading, setIsLoading] = useState(() => !!localStorage.getItem("token"));
   const queryClient = useQueryClient();
-  const token = localStorage.getItem("token");
 
-  const { data: meData, isError } = useGetMe({
+  const { data: meData, isError, isSuccess } = useGetMe({
     query: {
-      enabled: !!token,
+      enabled: hasToken,
       retry: false,
     },
   });
 
   useEffect(() => {
-    if (meData) {
+    if (isSuccess && meData) {
       setUser(meData as AuthUser);
       setIsLoading(false);
-    } else if (isError || !token) {
+    } else if (isError) {
+      localStorage.removeItem("token");
       setUser(null);
+      setHasToken(false);
+      setIsLoading(false);
+    } else if (!hasToken) {
       setIsLoading(false);
     }
-  }, [meData, isError, token]);
+  }, [meData, isError, isSuccess, hasToken]);
 
   const login = (token: string, userData: AuthUser) => {
     localStorage.setItem("token", token);
     setUser(userData);
+    setHasToken(true);
+    setIsLoading(false);
+    queryClient.invalidateQueries({ queryKey: getGetMeQueryKey() });
   };
 
   const logout = () => {
     localStorage.removeItem("token");
     setUser(null);
+    setHasToken(false);
     queryClient.clear();
   };
 
