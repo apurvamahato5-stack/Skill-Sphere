@@ -16,9 +16,138 @@ import { Label } from "@/components/ui/label";
 import {
   CheckCircle, Play, Award, ArrowLeft, ChevronLeft, ChevronRight,
   BookOpen, ClipboardList, Trophy, Clock, FileText, Lock,
-  RotateCcw, AlertCircle,
+  RotateCcw, AlertCircle, Star, PartyPopper,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+/* ─── Confetti particle ───────────────────────────────── */
+function ConfettiPiece({ style }: { style: React.CSSProperties }) {
+  return <div className="absolute w-2 h-3 rounded-sm opacity-90" style={style} />;
+}
+
+function Confetti() {
+  const colors = ["#7c3aed","#10b981","#f59e0b","#ef4444","#3b82f6","#ec4899","#14b8a6"];
+  const pieces = Array.from({ length: 60 }, (_, i) => ({
+    id: i,
+    color: colors[i % colors.length],
+    left: `${Math.random() * 100}%`,
+    delay: `${Math.random() * 2}s`,
+    duration: `${2.5 + Math.random() * 2}s`,
+    rotate: `${Math.random() * 360}deg`,
+  }));
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+      {pieces.map((p) => (
+        <ConfettiPiece
+          key={p.id}
+          style={{
+            backgroundColor: p.color,
+            left: p.left,
+            top: "-12px",
+            transform: `rotate(${p.rotate})`,
+            animation: `confettiFall ${p.duration} ${p.delay} ease-in forwards`,
+          }}
+        />
+      ))}
+      <style>{`
+        @keyframes confettiFall {
+          0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+          100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+/* ─── Course Completion Modal ─────────────────────────── */
+function CourseCompleteModal({
+  courseTitle,
+  enrollmentId,
+  onClose,
+}: {
+  courseTitle: string;
+  enrollmentId: number;
+  onClose: () => void;
+}) {
+  const [, navigate] = useLocation();
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+      <Confetti />
+      <div className="relative bg-card rounded-3xl shadow-2xl border border-border max-w-md w-full overflow-hidden">
+        {/* Gradient header */}
+        <div className="bg-gradient-to-br from-violet-600 via-purple-600 to-indigo-600 px-8 pt-10 pb-12 text-center text-white relative overflow-hidden">
+          <div className="absolute inset-0 opacity-10">
+            {[...Array(6)].map((_, i) => (
+              <Star key={i} className="absolute w-8 h-8 text-white"
+                style={{ top: `${10 + (i * 15) % 80}%`, left: `${5 + (i * 17) % 90}%`, opacity: 0.4 }} />
+            ))}
+          </div>
+          {/* Pulsing trophy */}
+          <div className="relative inline-flex">
+            <div className="w-24 h-24 rounded-full bg-white/20 flex items-center justify-center mx-auto mb-4 animate-bounce">
+              <Trophy className="w-12 h-12 text-amber-300" />
+            </div>
+            <div className="absolute -top-1 -right-1 w-8 h-8 rounded-full bg-green-400 flex items-center justify-center">
+              <CheckCircle className="w-5 h-5 text-white" />
+            </div>
+          </div>
+          <h2 className="text-2xl font-extrabold mb-1">Congratulations! 🎉</h2>
+          <p className="text-white/80 text-sm">You've successfully completed</p>
+          <p className="text-white font-bold text-lg mt-1 leading-tight">{courseTitle}</p>
+        </div>
+
+        {/* Certificate preview card */}
+        <div className="mx-6 -mt-6 bg-gradient-to-r from-amber-50 to-yellow-50 dark:from-amber-900/20 dark:to-yellow-900/20 border border-amber-200 dark:border-amber-700/50 rounded-2xl p-5 shadow-lg">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-xl bg-amber-100 dark:bg-amber-800/30 flex items-center justify-center flex-shrink-0">
+              <Award className="w-6 h-6 text-amber-600 dark:text-amber-400" />
+            </div>
+            <div>
+              <p className="font-bold text-amber-800 dark:text-amber-300 text-sm">Certificate of Completion</p>
+              <p className="text-xs text-amber-600/80 dark:text-amber-400/80 mt-0.5">
+                Issued today · Shareable &amp; downloadable
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Body */}
+        <div className="px-6 py-6 space-y-3">
+          <div className="grid grid-cols-3 gap-2 text-center">
+            {[
+              { icon: "📚", label: "All Lessons", sub: "Completed" },
+              { icon: "🏆", label: "Certificate", sub: "Earned" },
+              { icon: "⭐", label: "Achievement", sub: "Unlocked" },
+            ].map(({ icon, label, sub }) => (
+              <div key={label} className="bg-muted/50 rounded-xl p-3 border border-border">
+                <div className="text-2xl mb-1">{icon}</div>
+                <p className="text-xs font-semibold">{label}</p>
+                <p className="text-xs text-muted-foreground">{sub}</p>
+              </div>
+            ))}
+          </div>
+
+          <Button
+            className="w-full h-12 font-bold gap-2 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white shadow-lg shadow-violet-500/30"
+            onClick={() => navigate(`/certificate/${enrollmentId}`)}
+          >
+            <Award className="w-5 h-5" />
+            View & Download Certificate
+          </Button>
+
+          <div className="flex gap-2">
+            <Button variant="outline" className="flex-1" onClick={() => navigate("/dashboard")}>
+              Go to Dashboard
+            </Button>
+            <Button variant="ghost" className="flex-1" onClick={onClose}>
+              Keep Learning
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /* ─── helpers ─────────────────────────────────────────── */
 function toEmbedUrl(url: string | null | undefined): string | null {
@@ -479,6 +608,8 @@ export default function LearningPage() {
   const queryClient = useQueryClient();
   const [activeLesson, setActiveLesson] = useState(0);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [showCompleteModal, setShowCompleteModal] = useState(false);
+  const [completedEnrollmentId, setCompletedEnrollmentId] = useState<number | null>(null);
 
   const { data: course, isLoading: courseLoading } = useGetCourse(id, { query: { enabled: !!id } });
   const { data: lessons } = useListLessons(id, { query: { enabled: !!id } });
@@ -488,9 +619,10 @@ export default function LearningPage() {
       onSuccess: (data) => {
         queryClient.invalidateQueries({ queryKey: [`/api/courses/${id}`] });
         if (data.certificateIssued) {
-          toast({ title: "🎉 Course Complete!", description: "Your certificate is ready in your dashboard." });
+          setCompletedEnrollmentId(data.id);
+          setShowCompleteModal(true);
         } else {
-          toast({ title: "Progress saved!", description: `Lesson marked as done.` });
+          toast({ title: "Lesson complete!", description: "Keep going — you're doing great." });
           if (activeLesson < (lessons?.length ?? 0) - 1) {
             setTimeout(() => setActiveLesson((a) => a + 1), 600);
           }
@@ -540,6 +672,15 @@ export default function LearningPage() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
+      {/* ── Course complete modal ────────────────────────── */}
+      {showCompleteModal && completedEnrollmentId && (
+        <CourseCompleteModal
+          courseTitle={course?.title ?? "this course"}
+          enrollmentId={completedEnrollmentId}
+          onClose={() => setShowCompleteModal(false)}
+        />
+      )}
+
       {/* ── Top bar ─────────────────────────────────────── */}
       <div className="bg-card border-b border-border px-4 py-3 flex items-center justify-between sticky top-0 z-30">
         <div className="flex items-center gap-3 min-w-0">
