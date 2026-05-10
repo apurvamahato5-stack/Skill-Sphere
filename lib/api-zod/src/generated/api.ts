@@ -93,6 +93,37 @@ export const CreateCategoryBody = zod.object({
 });
 
 /**
+ * @summary Get all courses for the authenticated instructor (including drafts)
+ */
+export const GetInstructorCoursesResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  description: zod.string(),
+  price: zod.number(),
+  originalPrice: zod.number().nullish(),
+  thumbnail: zod.string().nullish(),
+  level: zod.enum(["beginner", "intermediate", "advanced"]),
+  language: zod.string(),
+  duration: zod.string().optional(),
+  categoryId: zod.number(),
+  categoryName: zod.string(),
+  instructorId: zod.number(),
+  instructorName: zod.string(),
+  instructorAvatar: zod.string().nullish(),
+  rating: zod.number(),
+  reviewCount: zod.number(),
+  enrollmentCount: zod.number(),
+  lessonCount: zod.number(),
+  isPublished: zod.boolean(),
+  isApproved: zod.boolean(),
+  tags: zod.array(zod.string()),
+  createdAt: zod.coerce.date(),
+});
+export const GetInstructorCoursesResponse = zod.array(
+  GetInstructorCoursesResponseItem,
+);
+
+/**
  * @summary List courses with optional filters
  */
 export const listCoursesQueryPageDefault = 1;
@@ -793,6 +824,7 @@ export const ApproveCourseParams = zod.object({
 
 export const ApproveCourseBody = zod.object({
   isApproved: zod.boolean(),
+  isPublished: zod.boolean().optional(),
   reason: zod.string().nullish(),
 });
 

@@ -618,6 +618,81 @@ export const useCreateCategory = <
 };
 
 /**
+ * @summary Get all courses for the authenticated instructor (including drafts)
+ */
+export const getGetInstructorCoursesUrl = () => {
+  return `/api/instructor/courses`;
+};
+
+export const getInstructorCourses = async (
+  options?: RequestInit,
+): Promise<Course[]> => {
+  return customFetch<Course[]>(getGetInstructorCoursesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetInstructorCoursesQueryKey = () => {
+  return [`/api/instructor/courses`] as const;
+};
+
+export const getGetInstructorCoursesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getInstructorCourses>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getInstructorCourses>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetInstructorCoursesQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getInstructorCourses>>
+  > = ({ signal }) => getInstructorCourses({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getInstructorCourses>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetInstructorCoursesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getInstructorCourses>>
+>;
+export type GetInstructorCoursesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get all courses for the authenticated instructor (including drafts)
+ */
+
+export function useGetInstructorCourses<
+  TData = Awaited<ReturnType<typeof getInstructorCourses>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getInstructorCourses>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetInstructorCoursesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
  * @summary List courses with optional filters
  */
 export const getListCoursesUrl = (params?: ListCoursesParams) => {

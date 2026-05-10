@@ -160,6 +160,21 @@ paths:
               schema:
                 $ref: "#/components/schemas/Category"
 
+  /instructor/courses:
+    get:
+      operationId: getInstructorCourses
+      tags: [courses]
+      summary: Get all courses for the authenticated instructor (including drafts)
+      responses:
+        "200":
+          description: Instructor course list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Course"
+
   /courses:
     get:
       operationId: listCourses
@@ -1553,6 +1568,8 @@ components:
       type: object
       properties:
         isApproved:
+          type: boolean
+        isPublished:
           type: boolean
         reason:
           type: string

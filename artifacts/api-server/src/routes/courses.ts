@@ -37,6 +37,43 @@ async function buildCourseResponse(course: any, userId?: number) {
   };
 }
 
+router.get("/instructor/courses", authenticate, requireRole("instructor", "admin"), async (req, res) => {
+  try {
+    const user = (req as any).user;
+
+    const conditions: any[] = user.role === "admin" ? [] : [eq(coursesTable.instructorId, user.id)];
+
+    const courses = await db
+      .select({
+        course: coursesTable,
+        instructor: { name: usersTable.name, avatar: usersTable.avatar },
+        category: { name: categoriesTable.name },
+      })
+      .from(coursesTable)
+      .leftJoin(usersTable, eq(coursesTable.instructorId, usersTable.id))
+      .leftJoin(categoriesTable, eq(coursesTable.categoryId, categoriesTable.id))
+      .where(conditions.length ? and(...conditions) : undefined)
+      .orderBy(desc(coursesTable.createdAt));
+
+    const results = await Promise.all(
+      courses.map(async ({ course, instructor, category }) => {
+        const built = await buildCourseResponse(course);
+        return {
+          ...built,
+          instructorName: instructor?.name || "Unknown",
+          instructorAvatar: instructor?.avatar,
+          categoryName: category?.name || "General",
+        };
+      })
+    );
+
+    res.json(results);
+  } catch (err) {
+    req.log.error(err);
+    res.status(500).json({ message: "Internal server error" });
+  }
+});
+
 router.get("/courses/featured", async (req, res) => {
   try {
     const courses = await db

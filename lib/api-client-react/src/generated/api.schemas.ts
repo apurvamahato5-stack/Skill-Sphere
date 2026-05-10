@@ -371,6 +371,7 @@ export interface UpdateRoleBody {
 
 export interface ApproveCourseBody {
   isApproved: boolean;
+  isPublished?: boolean;
   reason?: string | null;
 }
 
