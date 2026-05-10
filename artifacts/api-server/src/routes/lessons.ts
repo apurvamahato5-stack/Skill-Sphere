@@ -1,14 +1,39 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { lessonsTable, coursesTable } from "@workspace/db";
+import { lessonsTable, coursesTable, enrollmentsTable, usersTable } from "@workspace/db";
 import { eq, and, asc } from "drizzle-orm";
-import { authenticate, requireRole } from "../middlewares/auth";
+import { authenticate, requireRole, verifyToken } from "../middlewares/auth";
 
 const router = Router();
 
 router.get("/courses/:courseId/lessons", async (req, res) => {
   try {
     const courseId = Number(req.params.courseId);
+
+    // Check if the requester is enrolled or is staff, to expose video URLs
+    let showVideos = false;
+    const authHeader = req.headers.authorization;
+    if (authHeader?.startsWith("Bearer ")) {
+      const token = authHeader.slice(7);
+      const payload = verifyToken(token);
+      if (payload) {
+        const userId = payload.userId;
+        // Look up user role
+        const userRows = await db.select({ role: usersTable.role }).from(usersTable).where(eq(usersTable.id, userId)).limit(1);
+        const role = userRows[0]?.role;
+        if (role === "instructor" || role === "admin") {
+          showVideos = true;
+        } else {
+          const enrollment = await db
+            .select()
+            .from(enrollmentsTable)
+            .where(and(eq(enrollmentsTable.userId, userId), eq(enrollmentsTable.courseId, courseId)))
+            .limit(1);
+          showVideos = enrollment.length > 0;
+        }
+      }
+    }
+
     const lessons = await db
       .select()
       .from(lessonsTable)
@@ -21,7 +46,7 @@ router.get("/courses/:courseId/lessons", async (req, res) => {
         courseId: l.courseId,
         title: l.title,
         description: l.description,
-        videoUrl: l.isPreview ? l.videoUrl : null,
+        videoUrl: (showVideos || l.isPreview) ? l.videoUrl : null,
         duration: l.duration,
         orderIndex: l.orderIndex,
         isPreview: l.isPreview,

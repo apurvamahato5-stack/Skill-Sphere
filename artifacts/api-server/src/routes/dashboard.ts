@@ -4,7 +4,7 @@ import {
   usersTable, coursesTable, enrollmentsTable, paymentsTable,
   categoriesTable, activityTable, lessonsTable,
 } from "@workspace/db";
-import { eq, sql, and, desc } from "drizzle-orm";
+import { eq, sql, and, desc, inArray } from "drizzle-orm";
 import { authenticate, requireRole } from "../middlewares/auth";
 
 const router = Router();
@@ -100,7 +100,7 @@ router.get("/dashboard/student", authenticate, async (req, res) => {
     if (courseIds.length > 0) {
       const lessons = await db.select({ duration: sql<number>`sum(duration)::int` })
         .from(lessonsTable)
-        .where(sql`course_id = ANY(${courseIds})`);
+        .where(inArray(lessonsTable.courseId, courseIds));
       totalHours = Math.round((lessons[0]?.duration || 0) / 60 * 10) / 10;
     }
 
